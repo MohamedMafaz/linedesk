@@ -127,6 +127,30 @@ describe('collectors', () => {
     expect(emailCollector.readBack('d.r@gmail.com')).toBe('D, dot, R, at, gmail dot com')
   })
 
+  it.each([
+    'one@example.com',
+    'my.name@example.com',
+    'sales@one.example',
+    'dana@sample.at',
+    'dana@sample.is',
+    'sales@sample.email',
+    'Two.Person+repair@Example.com',
+  ])('keeps a complete email address intact: %s', email => {
+    expect(emailCollector.parse({ email: ` ${email} ` })).toEqual({ ok: true, value: email })
+  })
+
+  it('still interprets spoken numbers and symbols in a spoken address', () => {
+    expect(emailCollector.parse({ email: 'dana two two at example dot com' })).toEqual({
+      ok: true,
+      value: 'dana22@example.com',
+    })
+    expect(emailCollector.parse({ email: 'dana dot two @ example.com' })).toEqual({
+      ok: true,
+      value: 'dana.2@example.com',
+    })
+    expect(emailCollector.parse({ email: 'dana@@example.com' }).ok).toBe(false)
+  })
+
   it('addresses are US: street with a number, a state, a 5-digit ZIP', () => {
     const parsed = addressCollector.parse({
       street: '1450 SE Division Street',
