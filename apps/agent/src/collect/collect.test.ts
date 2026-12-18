@@ -135,8 +135,20 @@ describe('collectors', () => {
     'dana@sample.is',
     'sales@sample.email',
     'Two.Person+repair@Example.com',
-  ])('keeps a complete email address intact: %s', email => {
-    expect(emailCollector.parse({ email: ` ${email} ` })).toEqual({ ok: true, value: email })
+  ])('normalizes a complete address without interpreting its words: %s', email => {
+    const input = ` ${email} `
+    expect(spokenEmail(input)).toBe(email.toLowerCase())
+    expect(emailCollector.parse({ email: input })).toEqual({ ok: true, value: email.toLowerCase() })
+  })
+
+  it.each([
+    ['dana at sample dot at', 'dana@sample.at'],
+    ['dana at sample dot is', 'dana@sample.is'],
+    ['sales at sample dot email', 'sales@sample.email'],
+    ['my email is Dana at sample dot one dot AT', 'dana@sample.one.at'],
+  ])('treats the word after a domain dot as a label: %s', (email, expected) => {
+    expect(spokenEmail(email)).toBe(expected)
+    expect(emailCollector.parse({ email })).toEqual({ ok: true, value: expected })
   })
 
   it('still interprets spoken numbers and symbols in a spoken address', () => {

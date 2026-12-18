@@ -12,7 +12,7 @@ import {
   phonePlaceholder,
 } from '@linedesk/actions'
 import { z } from 'zod'
-import { capitalizeName, readDigits, readLetters, spokenDigits, spokenEmail } from './spoken.ts'
+import { capitalizeName, EMAIL, readDigits, readLetters, spokenDigits, spokenEmail } from './spoken.ts'
 
 /** Not ok: `problem` says what to do; `ask` marks a question back to the caller (which of two days), not a wrong value. */
 export type Parsed<T> = { ok: true; value: T } | { ok: false; problem: string; ask?: boolean }
@@ -240,8 +240,6 @@ export const nameCollectorFor = (language: string | null | undefined): Collector
 
 // ---------- email ----------
 
-const EMAIL = /^[a-z0-9][a-z0-9._%+-]*@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}$/i
-
 export const emailCollector: Collector<{ email: string }, string> = {
   kind: 'email',
   label: 'email address',
@@ -251,9 +249,6 @@ export const emailCollector: Collector<{ email: string }, string> = {
       .describe('The email address as the caller said or spelled it ("dana dot ruiz at gmail dot com" is fine).'),
   }),
   parse({ email }) {
-    // In a complete address, "one" and "at" can be literal parts of the mailbox or domain.
-    const literal = email.trim()
-    if (EMAIL.test(literal)) return ok(literal)
     const address = spokenEmail(email)
     if (!address.includes('@'))
       return problem(`Heard "${address}" but no "at" and domain. Ask for the part after the at sign.`)
